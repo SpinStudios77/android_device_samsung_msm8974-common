@@ -41,6 +41,7 @@
 #define LOG_TAG "QTI PowerHAL"
 #include <hardware/hardware.h>
 #include <hardware/power.h>
+#include <cutils/properties.h>
 #include <log/log.h>
 
 #include "hint-data.h"
@@ -174,6 +175,13 @@ static const int kMaxInteractiveDuration = 5000;    /* ms */
 static const int kMaxLaunchDuration = 5000;         /* ms */
 
 static void process_interaction_hint(void* data) {
+    // Touch/scroll boost is off by default (battery). The hint is still
+    // reported as handled so power-common does not boost instead.
+    // Re-enable for testing: setprop persist.vendor.power.interaction_boost 1
+    if (!property_get_bool("persist.vendor.power.interaction_boost", false)) {
+        return;
+    }
+
     static struct timespec s_previous_boost_timespec;
     static int s_previous_duration = 0;
 
