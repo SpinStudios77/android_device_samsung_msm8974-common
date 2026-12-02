@@ -248,3 +248,7 @@ $(call inherit-product, vendor/samsung/msm8974-common/msm8974-common-vendor.mk)
 
 # common msm8974
 $(call inherit-product, device/samsung/qcom-common/qcom-common.mk)
+
+# Legacy blobs (RIL, QMI, camera, sensors, thermal-engine, qseecomd) need libstdc++.so
+PRODUCT_PACKAGES += \
+    libstdc++_vendor
