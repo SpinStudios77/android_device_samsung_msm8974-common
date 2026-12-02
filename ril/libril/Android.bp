@@ -42,6 +42,7 @@ cc_library_shared {
         "-Wall",
         "-Wextra",
         "-Wno-unused-parameter",
+        "-Wno-unused-but-set-variable",
         "-Werror",
         "-DPB_FIELD_32BIT",
     ] + select(soong_config_variable("ril", "sim_count"), {
