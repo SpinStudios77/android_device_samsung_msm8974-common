@@ -20,7 +20,6 @@
 # efs files
 /efs/bluetooth(/.*)?                                    u:object_r:bluetooth_efs_file:s0
 /efs/wifi(/.*)?                                         u:object_r:wifi_efs_file:s0
-/system/bin/clean_scratch_files                                  u:object_r:clean_scratch_files_exec:s0
 
 # executeables
 /(vendor|system/vendor)/bin/dtc.sh                                                        u:object_r:vendor_install_recovery_exec:s0
