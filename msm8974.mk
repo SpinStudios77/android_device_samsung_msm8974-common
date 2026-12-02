@@ -252,3 +252,8 @@ $(call inherit-product, device/samsung/qcom-common/qcom-common.mk)
 # Legacy blobs (RIL, QMI, camera, sensors, thermal-engine, qseecomd) need libstdc++.so
 PRODUCT_PACKAGES += \
     libstdc++_vendor
+
+# libsec-ril needs these; vendor processes cannot load them from /system
+PRODUCT_PACKAGES += \
+    libnetutils.vendor \
+    libsqlite.vendor
