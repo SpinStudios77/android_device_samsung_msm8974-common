@@ -6815,6 +6815,30 @@ int radio::exitEmergencyCallbackModeResponse(int slotId,
     return 0;
 }
 
+/*
+ * libsec-ril answers GET_SMSC_ADDRESS in AT+CSCA form, e.g. "\"33660003000\",145".
+ * Android 14+ uses this string as the SMS-SUBMIT service centre address when
+ * the sending app gives none. The number parser stops at the comma and never
+ * sees the international type (145), so the SMSC is encoded as a national
+ * number and the network rejects every SMS (RP-cause 96). Hand the framework
+ * a plain dial string instead ("+33660003000"); other formats pass through.
+ */
+static std::string normalizeLegacySmscAddress(const char *raw) {
+    if (raw == nullptr) return std::string();
+    const std::string in(raw);
+    const size_t comma = in.rfind(',');
+    const std::string addr = comma == std::string::npos ? in : in.substr(0, comma);
+    const int tosca = comma == std::string::npos ? -1 : atoi(in.c_str() + comma + 1);
+
+    std::string number;
+    for (char c : addr) {
+        if (c != '"' && c != ' ') number.push_back(c);
+    }
+    if (number.empty()) return in;
+    if (tosca == 145 && number[0] != '+') number.insert(0, 1, '+');
+    return number;
+}
+
 int radio::getSmscAddressResponse(int slotId,
                                   int responseType, int serial, RIL_Errno e,
                                   void *response, size_t responseLen) {
@@ -6825,9 +6849,10 @@ int radio::getSmscAddressResponse(int slotId,
     if (radioService[slotId]->mRadioResponse != NULL) {
         RadioResponseInfo responseInfo = {};
         populateResponseInfo(responseInfo, serial, responseType, e);
+        const std::string smsc = normalizeLegacySmscAddress((const char *) response);
         Return<void> retStatus
                 = radioService[slotId]->mRadioResponse->getSmscAddressResponse(responseInfo,
-                convertCharPtrToHidlString((char *) response));
+                hidl_string(smsc));
         radioService[slotId]->checkReturnStatus(retStatus);
     } else {
         RLOGE("getSmscAddressResponse: radioService[%d]->mRadioResponse == NULL", slotId);
