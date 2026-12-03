@@ -50,6 +50,11 @@ cc_library_shared {
         "-Wno-unused-but-set-variable",
         "-Werror",
         "-DPB_FIELD_32BIT",
+        // The MSM8974 modem is LTE-capable (Qualcomm, QMI). Without this the
+        // radio 1.6 facade applies its XMM626x (3G-only) workarounds: it strips
+        // LTE from allowed-network requests, forces a GSM/WCDMA bootstrap mode
+        // and drops LTE signal values.
+        "-DSAMSUNG_NEXT_GEN_MODEM",
     ] + select(soong_config_variable("ril", "sim_count"), {
         "2": [
             "-DANDROID_MULTI_SIM",
