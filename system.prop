@@ -11,6 +11,8 @@ bluetooth.enable_timeout_ms=12000
 # when this is set; the SystemUI torch tile needs the characteristics too.
 ro.camera.legacy_camera2_shim=true
 ro.camera.record_force_yuv=true
+# The HAL1 video stream is venus-aligned NV12 (see CameraSource)
+ro.camera.record_yuv_venus_layout=true
 
 # fastbootd
 ro.fastbootd.available=true
