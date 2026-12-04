@@ -10,6 +10,7 @@ bluetooth.enable_timeout_ms=12000
 # LEGACY characteristics and runs camera2 sessions over HALv1 (LegacyCameraDevice)
 # when this is set; the SystemUI torch tile needs the characteristics too.
 ro.camera.legacy_camera2_shim=true
+ro.camera.record_force_yuv=true
 
 # fastbootd
 ro.fastbootd.available=true
