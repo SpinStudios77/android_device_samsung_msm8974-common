@@ -40,6 +40,12 @@ debug.hwui.use_buffer_age=false
 # compose ahead of the panel, which shows up as tearing on this command-mode
 # panel during window animations.
 debug.renderengine.backend=threaded
+# Triple-buffer the client (GLES) composition target. The MDP reads a frame
+# out of the framebuffer for ~14 ms while sending it to the command-mode
+# panel, and HWC 1.x releases it early; with only two buffers SurfaceFlinger
+# could render into the one still being sent, so parts of the screen jumped
+# during window animations.
+ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 
 # Memory optimizations
 ro.vendor.qti.sys.fw.bservice_enable=true
