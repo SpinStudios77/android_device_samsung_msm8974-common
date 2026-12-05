@@ -39,7 +39,7 @@ ro.renderengine.skia.driver_workarounds=true
 ro.hdcp2.rx=tz
 ro.qualcomm.cabl=1
 ro.secwvk=144
-ro.sf.lcd_density=480
+ro.sf.lcd_density=432
 debug.hwui.use_buffer_age=false
 # No debug.sf.latch_unsignaled / debug.sf.disable_backpressure: on Android 16
 # they let SurfaceFlinger latch app buffers before the GPU finished them and
