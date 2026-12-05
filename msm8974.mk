@@ -85,6 +85,26 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.0-service \
     libbt-vendor
 
+# Since Android 13 each profile is enabled by a bluetooth.profile.* property; with none set
+# only GATT and Hearing Aid run, so A2DP headphones and Bluetooth file transfer never work.
+# The BCM4339 is a Bluetooth 4.1 controller: classic profiles only, no LE Audio.
+# Class of Device: phone/smartphone with networking, object transfer and audio services
+# (unset it was 0x1f "uncategorized", which phones' share sheets hide from file transfer).
+PRODUCT_VENDOR_PROPERTIES += \
+    bluetooth.device.class_of_device=90,2,12 \
+    bluetooth.profile.a2dp.source.enabled=true \
+    bluetooth.profile.avrcp.target.enabled=true \
+    bluetooth.profile.bas.client.enabled=true \
+    bluetooth.profile.gatt.enabled=true \
+    bluetooth.profile.hfp.ag.enabled=true \
+    bluetooth.profile.hid.device.enabled=true \
+    bluetooth.profile.hid.host.enabled=true \
+    bluetooth.profile.map.server.enabled=true \
+    bluetooth.profile.opp.enabled=true \
+    bluetooth.profile.pan.nap.enabled=true \
+    bluetooth.profile.pan.panu.enabled=true \
+    bluetooth.profile.pbap.server.enabled=true
+
 # Boot animation
 TARGET_BOOTANIMATION_HALF_RES := true
 
