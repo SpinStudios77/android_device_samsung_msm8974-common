@@ -8,6 +8,10 @@ bluetooth.enable_timeout_ms=12000
 # The BCM4339 can take just over 2 s to answer Write Link Policy Settings while A2DP flushes
 # and sniff changes are pending; the stack's 2 s HCI timeout then aborted Bluetooth mid-playback.
 bluetooth.hci.timeout_milliseconds=5000
+# BCM4339 answers Android's LE multi-advertising vendor commands in a shape the gd stack rejects
+# (le_advertising_manager check_status_with_id assert), so Nearby advertising crashed BT in a loop:
+# ignore the vendor capabilities and use standard LE advertising.
+bluetooth.core.le.vendor_capabilities.enabled=false
 
 # Camera: the HAL is HALv1 only. The frameworks/base fork synthesizes camera2
 # LEGACY characteristics and runs camera2 sessions over HALv1 (LegacyCameraDevice)
