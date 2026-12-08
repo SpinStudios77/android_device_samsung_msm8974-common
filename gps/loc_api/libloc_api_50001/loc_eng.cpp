@@ -2038,6 +2038,12 @@ int loc_eng_set_position_mode(loc_eng_data_s_type &loc_eng_data,
         LOC_LOGD("Position mode changed to standalone for target with AUTO/GSS/qca1530.");
     }
 
+    // What the framework asked for (the source of the QMI START/operation mode request).
+    LOC_LOGI("set_position_mode: mode %d recurrence %d min_interval %u ms "
+             "preferred_accuracy %u m preferred_time %u ms",
+             (int)params.mode, (int)params.recurrence, params.min_interval,
+             params.preferred_accuracy, params.preferred_time);
+
     if(! loc_eng_data.adapter->getUlpProxy()->sendFixMode(params))
     {
         LocEngAdapter* adapter = loc_eng_data.adapter;
@@ -2071,6 +2077,20 @@ int loc_eng_inject_time(loc_eng_data_s_type &loc_eng_data, GpsUtcTime time,
     INIT_CHECK(loc_eng_data.adapter, return -1);
     LocEngAdapter* adapter = loc_eng_data.adapter;
 
+    // The modem extrapolates the UTC time by (elapsedRealtime now - timeReference), so a
+    // timeReference on another clock base shifts the time it believes in. Log all three clocks.
+    struct timespec rt;
+    clock_gettime(CLOCK_REALTIME, &rt);
+    int64_t nowRealtimeMs = (int64_t)rt.tv_sec * 1000 + rt.tv_nsec / 1000000;
+    int64_t nowElapsedMs = android::elapsedRealtime();
+    LOC_LOGI("inject_time: utc %lld ms, timeReference %lld ms, uncertainty %d ms; "
+             "now: system utc %lld ms, elapsedRealtime %lld ms -> utc implied now %lld ms "
+             "(diff vs system %lld ms)",
+             (long long)time, (long long)timeReference, uncertainty,
+             (long long)nowRealtimeMs, (long long)nowElapsedMs,
+             (long long)(time + (nowElapsedMs - timeReference)),
+             (long long)(time + (nowElapsedMs - timeReference) - nowRealtimeMs));
+
     adapter->sendMsg(new LocEngSetTime(adapter, time, timeReference,
                                        uncertainty));
 
@@ -2101,6 +2121,8 @@ int loc_eng_inject_location(loc_eng_data_s_type &loc_eng_data, double latitude,
     ENTRY_LOG_CALLFLOW();
     INIT_CHECK(loc_eng_data.adapter, return -1);
     LocEngAdapter* adapter = loc_eng_data.adapter;
+    LOC_LOGI("inject_location: accuracy %.0f m, supported %d", accuracy,
+             (int)adapter->mSupportsPositionInjection);
     if(adapter->mSupportsPositionInjection)
     {
         adapter->sendMsg(new LocEngInjectLocation(adapter, latitude, longitude,
