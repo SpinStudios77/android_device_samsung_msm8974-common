@@ -7,7 +7,9 @@ av.offload.enable=true
 bluetooth.enable_timeout_ms=12000
 # The BCM4339 can take just over 2 s to answer Write Link Policy Settings while A2DP flushes
 # and sniff changes are pending; the stack's 2 s HCI timeout then aborted Bluetooth mid-playback.
-bluetooth.hci.timeout_milliseconds=5000
+# 10 s rather than 5 s: right after boot, memory pressure can stall the Bluetooth HAL for several
+# seconds (LE_SET_SCAN_PARAMETERS timeouts came in pairs just after boots).
+bluetooth.hci.timeout_milliseconds=10000
 # BCM4339 answers Android's LE multi-advertising vendor commands in a shape the gd stack rejects
 # (le_advertising_manager check_status_with_id assert), so Nearby advertising crashed BT in a loop:
 # ignore the vendor capabilities and use standard LE advertising.
