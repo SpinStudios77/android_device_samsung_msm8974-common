@@ -35,6 +35,11 @@ function blob_fixup() {
         vendor/lib/mediadrm/libwvdrmengine.so)
             "${PATCHELF}" --replace-needed libprotobuf-cpp-lite.so libprotobuf-cpp-lite-v29.so "${2}"
             ;;
+        # The shader compiler refused most of its own program binaries, so the shader cache never
+        # worked and apps compiled their shaders again at every start.
+        vendor/lib/libsc-a3xx.so)
+            python3 "${MY_DIR}/tools/fix-libsc-a3xx.py" "${2}"
+            ;;
     esac
 }
 
