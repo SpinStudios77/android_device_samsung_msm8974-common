@@ -1,0 +1,26 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Vulkan 1.1 driver for the Adreno 330, see README.md. The loader finds it by the board's platform name.
+cc_prebuilt_library_shared {
+    name: "vulkan.msm8974",
+    srcs: ["vulkan.msm8974.so"],
+    relative_install_path: "hw",
+    compile_multilib: "32",
+    vendor: true,
+    // The AHardwareBuffer functions carry symbol versions that the vendor variant of libnativewindow lacks at build
+    // time; the library on the device has them.
+    allow_undefined_symbols: true,
+    strip: {
+        none: true,
+    },
+    shared_libs: [
+        "libcutils",
+        "libhardware",
+        "liblog",
+        "libnativewindow",
+        "libsync",
+    ],
+}

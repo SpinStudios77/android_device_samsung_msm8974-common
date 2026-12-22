@@ -107,3 +107,6 @@
 
 # audio
 /(vendor|system/vendor)/bin/hw/android\.hardware\.audio\.service\.hlte    u:object_r:hal_audio_default_exec:s0
+
+# Vulkan driver
+/(vendor|system/vendor)/lib/hw/vulkan\.msm8974\.so    u:object_r:same_process_hal_file:s0
