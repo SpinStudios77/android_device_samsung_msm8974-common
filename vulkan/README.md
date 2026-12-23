@@ -12,8 +12,18 @@ Qualcomm never released a Vulkan driver for the Adreno 3xx. This one is built fr
 Vulkan load it.
 
 Known limits: no antialiasing (multisampled images are accepted, but have one sample per pixel), no geometry or
-tessellation shaders, no cube map arrays, 8 KB of shared memory in compute shaders, 8192 elements in texel buffers,
-at most 511 bytes per vertex and buffer. It is not a conformant implementation.
+tessellation shaders, no cube map arrays, at most 256 invocations and 8 KB of shared memory per compute workgroup,
+8192 elements in texel buffers, at most 511 bytes per vertex and buffer. Derivatives have about 11 bits, and
+textureQueryLod() doesn't know about the sampler's bias and whether it rounds to whole levels. It is not a conformant
+implementation.
+
+What makes it fast on this GPU:
+
+* Textures are kept in blocks of 4x4 texels, unless they are used as storage images, can be viewed with another order
+  of the components, or are too wide. Reading them is 1.5 to 3 times as fast as with rows of texels.
+* Render passes in a row that draw to the same picture stay in the GPU's own memory, instead of being written out and
+  loaded again, even if only some of them use the depth buffer.
+* What the application doesn't need after a render pass (`VK_ATTACHMENT_STORE_OP_DONT_CARE`) isn't written to memory.
 
 To make applications fall back to OpenGL ES:
 
