@@ -24,6 +24,7 @@ What makes it fast on this GPU:
 * Render passes in a row that draw to the same picture stay in the GPU's own memory, instead of being written out and
   loaded again, even if only some of them use the depth buffer.
 * What the application doesn't need after a render pass (`VK_ATTACHMENT_STORE_OP_DONT_CARE`) isn't written to memory.
+* Textures, samplers, buffers and pipelines are only set up again if they changed, which matters for emulators.
 
 To make applications fall back to OpenGL ES:
 
