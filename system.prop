@@ -29,6 +29,9 @@ ro.fastbootd.available=true
 # GL
 ro.hardware.egl=adreno
 ro.opengles.version=196608
+# The Adreno 330 can't read ASTC textures, but some games have no others (Asphalt 8 is black without
+# them): libGLESv2 converts them to ETC2 for apps when this is set.
+debug.gles.astc_emulation=1
 
 # SurfaceFlinger: Skia Ganesh cannot wrap the external-OES test buffer that
 # shader-cache priming draws (SkImages::BorrowTextureFrom fails, LOG_ALWAYS_FATAL)
