@@ -8457,6 +8457,15 @@ void convertRilSignalStrengthToHal_1_6(int slotId, void *response, size_t respon
     out.nr.csiCqiTableIndex = INT_MAX;
     out.nr.csiCqiReport.resize(0);
 
+    // Without LTE, the radio leaves a timing advance of 0 behind. Android would take that for an LTE
+    // measurement, prefer it to the real one of 3G or 2G and show no signal bars.
+    if (out.lte.base.rsrp == INT_MAX && out.lte.base.rsrq == INT_MAX) {
+        out.lte.base.signalStrength = INT_MAX;
+        out.lte.base.rssnr = INT_MAX;
+        out.lte.base.cqi = INT_MAX;
+        out.lte.base.timingAdvance = INT_MAX;
+    }
+
 #ifndef SAMSUNG_NEXT_GEN_MODEM
     // XMM6260/6262/6360 expose a legacy GW measurement structure whose
     // unused CDMA/EVDO/LTE members contain vendor filler. Android 16 treats
