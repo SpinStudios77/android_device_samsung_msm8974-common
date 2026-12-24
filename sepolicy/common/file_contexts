@@ -123,6 +123,10 @@
 /(vendor|system/vendor)/lib/libsc-a3xx\.so                                   u:object_r:same_process_hal_file:s0
 /(vendor|system/vendor)/lib/libui\.so                                        u:object_r:same_process_hal_file:s0
 
+# How often the GPU was restarted. Qualcomm's OpenGL driver reads this in games that measure how long the GPU takes, 120
+# times per second, and wrote as many errors into the log. The label is the one of gpuclk, which every app may read.
+/sys/devices/[a-f0-9]+\.qcom,kgsl-3d0/kgsl/kgsl-3d0/reset_count              u:object_r:sysfs_kgsl_gpuclk:s0
+
 # There is no odm partition, its files are in /system/vendor/odm. Android only knows them in /odm and /vendor/odm.
 /system/vendor/odm/etc(/.*)?                                                 u:object_r:vendor_configs_file:s0
 /system/vendor/odm/etc/selinux/odm_file_contexts                             u:object_r:file_contexts_file:s0
