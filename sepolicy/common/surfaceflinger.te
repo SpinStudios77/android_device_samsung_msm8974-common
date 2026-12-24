@@ -1,0 +1,5 @@
+get_prop(surfaceflinger, boot_animation_prop)
+get_prop(surfaceflinger, vendor_default_prop)
+
+# Samsung's ISehMiscPower, which this phone doesn't have
+dontaudit surfaceflinger default_android_hwservice:hwservice_manager find;

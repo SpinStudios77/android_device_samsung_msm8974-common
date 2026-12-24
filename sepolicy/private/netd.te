@@ -1,0 +1,2 @@
+# netd looks at the kind of socket an app passes to it
+allow netd appdomain:unix_stream_socket getopt;

@@ -1,4 +1,6 @@
 r_dir_file(fsck_untrusted, sysfs_dm)
+# fsck.exfat looks at the memory card's folder in /sys/block
+r_dir_file(fsck_untrusted, sysfs)
 
 allow fsck_untrusted block_device:dir getattr;
 

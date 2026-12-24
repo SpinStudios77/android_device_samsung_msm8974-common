@@ -15,3 +15,6 @@ get_prop(system_server, userspace_reboot_config_prop);
 get_prop(system_server, userspace_reboot_exported_prop);
 allow system_server build_bootimage_prop:file { getattr open read };
 allow system_server vendor_default_prop:file { getattr open read };
+
+# Samsung's ISehMiscPower, which this phone doesn't have
+dontaudit system_server default_android_hwservice:hwservice_manager find;

@@ -1,0 +1,15 @@
+# The camera HAL is a HALv1. It has no process of its own but runs in cameraserver, together with the
+# libraries it needs, and talks to mm-qcamera-daemon.
+allow cameraserver vendor_file:file { r_file_perms execute };
+# libmmjpeg.so has text relocations, no photo without this
+allow cameraserver vendor_file:file execmod;
+allow cameraserver camera_socket:sock_file { create unlink write };
+allow cameraserver video_device:dir r_dir_perms;
+allow cameraserver video_device:chr_file rw_file_perms;
+allow cameraserver sysfs_camera:dir search;
+allow cameraserver sysfs_camera:file rw_file_perms;
+get_prop(cameraserver, vendor_default_prop)
+get_prop(cameraserver, vendor_camera_remapid_prop)
+
+# The video stabilizer reads the gyroscope
+allow cameraserver fwk_sensor_service:service_manager find;

@@ -1,3 +1,7 @@
 allow hal_nfc_default system_data_file:file { open read };
 allow hal_nfc_default system_data_file:dir { add_name write };
 allow hal_nfc_default system_data_file:file { create write };
+
+allow hal_nfc_default nfc_fw_file:file r_file_perms;
+allow hal_nfc_default nfc_data_file:dir rw_dir_perms;
+allow hal_nfc_default nfc_data_file:file create_file_perms;

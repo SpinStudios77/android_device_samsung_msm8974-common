@@ -5,7 +5,14 @@ allow rild alarm_device:chr_file rw_file_perms;
 
 allow rild radio_data_file:dir rw_dir_perms;
 allow rild radio_data_file:file create_file_perms;
-allow rild radio_data_file:lnk_file read;
+# libsec-ril reads the access points from /data/data/com.android.providers.telephony/databases/telephony.db
+# before it attaches to LTE or connects mobile data, and tries again every second if it can't. "databases" is
+# a link into /data/user_de, see init.qcom.rc. SQLite looks at every folder on the way there, and the ones of
+# a user have categories, which rild doesn't have.
+typeattribute rild mlstrustedsubject;
+allow rild system_data_file:dir { getattr search };
+allow rild system_userdir_file:dir { getattr search };
+allow rild radio_data_file:lnk_file r_file_perms;
 
 allow rild proc_net:file w_file_perms;
 allow rild proc_qtaguid_stat:file r_file_perms;
@@ -14,5 +21,4 @@ allow rild config_prop:file { getattr open read };
 allow rild default_prop:file { getattr open read };
 allow rild system_prop:file { getattr open read };
 allow rild vendor_rild_libpath_prop:file { getattr open read };
-allow rild system_data_file:dir search;
 allow rild device:chr_file ioctl;

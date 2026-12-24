@@ -1,1 +1,5 @@
 allow hal_power_default sysfs_hal_pwr:file w_file_perms;
+
+# double tap to wake
+allow hal_power_default sysfs_sec_tsp:dir search;
+allow hal_power_default sysfs_sec_tsp:file w_file_perms;
