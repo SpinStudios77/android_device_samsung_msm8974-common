@@ -1,0 +1,2 @@
+# Version of OpenGL ES that ANGLE has, read by every app when it starts
+ro.gfx.angle.gles_version u:object_r:graphics_config_prop:s0 exact int
