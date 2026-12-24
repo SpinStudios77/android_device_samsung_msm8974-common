@@ -3,19 +3,28 @@
 # Copyright (C) 2026 The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Repairs program binary loading in the Adreno 3xx shader compiler library.
+"""Repairs two bugs in the Adreno 3xx shader compiler library, libsc-a3xx.so of the V@140.0 driver
+(compiler E031.29.00.00).
 
-libsc-a3xx.so of the V@140.0 driver (compiler E031.29.00.00) refuses most of the program binaries it
-wrote itself ("Invalid binary image passed to glProgramBinaryOES"). amd_build_program_binary() stores
-one table entry per texture and shader stage, but only one name record for neighbouring entries with
-the same name. amd_load_program_binary() reads one name record per entry, runs into the next table
-and gives up. Programs that use a texture in the fragment shader are affected, which is nearly all of
-them, so the driver's shader cache (EGL_ANDROID_blob_cache) never worked for them and every app
-compiled its shaders again at each start: 20 to 400 ms each, seconds for Firefox's SVG filter shader.
+1. It refuses most of the program binaries it wrote itself ("Invalid binary image passed to
+glProgramBinaryOES"). amd_build_program_binary() stores one table entry per texture and shader stage,
+but only one name record for neighbouring entries with the same name. amd_load_program_binary() reads
+one name record per entry, runs into the next table and gives up. Programs that use a texture in the
+fragment shader are affected, which is nearly all of them, so the driver's shader cache
+(EGL_ANDROID_blob_cache) never worked for them and every app compiled its shaders again at each start:
+20 to 400 ms each, seconds for Firefox's SVG filter shader.
 
 The repair: before the loader reads the name records, a small routine in the unused bytes behind the
 code counts the unique names with the writer's own rule (neighbouring entries, os_strcmp()), and the
 loop stops at that number. Binaries written before the repair stay valid.
+
+2. It never finishes linking some shaders. A function that walks through a shader's intermediate code
+goes back to the start of its loop without moving on when it meets an instruction that it doesn't
+know. pow() with an exponent straight from a uniform block leaves such a word behind, so every app
+made with a recent Flutter hung at its first text.
+
+The repair: it moves on by one word, like for instructions without operands. Linking such a shader
+then ends with an error. (libGLESv2 rewrites the shaders that are known to need this.)
 
 Usage: fix-libsc-a3xx.py <library>      changes the file in place; does nothing if already repaired
 """
@@ -25,13 +34,17 @@ import struct
 import sys
 
 ORIGINAL_SHA1 = "231201bcfead5f930537d2fba22d89b00e673386"
-REPAIRED_SHA1 = "a6905c35cc0cfe1259b8b5605cdf96bc30fd95fe"
+BINARIES_SHA1 = "a6905c35cc0cfe1259b8b5605cdf96bc30fd95fe"  # only the first repair
+REPAIRED_SHA1 = "07340805b355f8a4502e0b6b9422d3fd6b098803"
 
 CODE_VADDR = 0x28000   # address of the code segment, which starts at file offset 0
 ROUTINE = 0x47EC20     # address of the new routine, behind the code
 LOOP_SETUP = 0xCE5B4   # add.w r11, sp, #0x70
 LOOP_TEST = 0xCE5BC    # ldr r2, [r4, #0x18] ; cmp r5, r2
 OS_STRCMP = 0x37D94    # os_strcmp() PLT entry (ARM code)
+UNKNOWN_CODE = 0x1106A0  # beq.w taken for an unknown instruction
+LOOP_START = 0x11015A    # where it went: the next round, with the same instruction
+NEXT_WORD = 0x11057E     # where it goes now: adds r1, #4, then the next round
 
 
 def branch(src, dst, arm):
@@ -50,6 +63,19 @@ def branch(src, dst, arm):
     if arm:
         return struct.pack("<HH", first, 0xC000 | j1 << 13 | j2 << 11 | (off >> 2 & 0x3FF) << 1)
     return struct.pack("<HH", first, 0xD000 | j1 << 13 | j2 << 11 | (off >> 1 & 0x7FF))
+
+
+def branch_if_equal(src, dst):
+    """Encodes a Thumb-2 BEQ.W.
+
+    @param src address of the instruction
+    @param dst address to go to
+    @return the 4 bytes of the instruction
+    """
+    off = dst - (src + 4)
+    first = 0xF000 | (off >> 31 & 1) << 10 | (off >> 12 & 0x3F)
+    second = 0x8000 | (off >> 18 & 1) << 13 | (off >> 19 & 1) << 11 | (off >> 1 & 0x7FF)
+    return struct.pack("<HH", first, second)
 
 
 def routine():
@@ -104,8 +130,22 @@ def routine():
     return code
 
 
-def repair(data):
-    """Repairs the library.
+def repair_endless_loop(data):
+    """Makes the compiler move on at unknown instructions.
+
+    @param data contents of the library
+    @return contents of the repaired one
+    """
+    data = bytearray(data)
+    at = UNKNOWN_CODE - CODE_VADDR
+    assert data[at:at + 4] == branch_if_equal(UNKNOWN_CODE, LOOP_START)
+    assert data[NEXT_WORD - CODE_VADDR:][:2] == bytes.fromhex("0431")  # adds r1, #4
+    data[at:at + 4] = branch_if_equal(UNKNOWN_CODE, NEXT_WORD)
+    return bytes(data)
+
+
+def repair_binaries(data):
+    """Makes the loader of program binaries read as many names as there are.
 
     @param data contents of the original library
     @return contents of the repaired one
@@ -152,9 +192,11 @@ def main():
     sha1 = hashlib.sha1(data).hexdigest()
     if sha1 == REPAIRED_SHA1:
         return
-    if sha1 != ORIGINAL_SHA1:
+    if sha1 not in (ORIGINAL_SHA1, BINARIES_SHA1):
         sys.exit(f"{sys.argv[1]}: unknown version ({sha1})")
-    data = repair(data)
+    if sha1 == ORIGINAL_SHA1:
+        data = repair_binaries(data)
+    data = repair_endless_loop(data)
     if hashlib.sha1(data).hexdigest() != REPAIRED_SHA1:
         sys.exit(f"{sys.argv[1]}: unexpected result")
     with open(sys.argv[1], "wb") as f:
