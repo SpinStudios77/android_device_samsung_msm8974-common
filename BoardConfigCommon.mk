@@ -96,6 +96,10 @@ include device/samsung/msm8974-common/sepolicy/sepolicy.mk
 # Netd
 TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
 
+# Media: the video encoder takes camera frames as native handles, which is how today's media
+# service sends them. Without this it only knows the way of Android 5.
+TARGET_USES_MEDIA_EXTENSIONS := true
+
 # Power
 TARGET_USES_INTERACTION_BOOST := true
 BOARD_POWER_CUSTOM_BOARD_LIB := libpower_msm8974
