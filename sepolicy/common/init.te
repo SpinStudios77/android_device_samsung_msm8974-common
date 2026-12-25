@@ -3,3 +3,6 @@ allow init proc_last_kmsg:file { r_file_perms setattr };
 allow init proc:file write;
 
 allow init sysfs_mmc_host:file w_file_perms;
+
+# Asks which input devices have the keys of a keychord, instead of opening all
+r_dir_file(init, sysfs_input)
