@@ -27,7 +27,9 @@ QCOM_BOARD_PLATFORMS += msm8974
 TARGET_BOARD_PLATFORM_GPU := qcom-adreno330
 
 # Architecture
-TARGET_CPU_VARIANT := generic
+# krait instead of generic: the compiler may use the processor's divide and
+# multiply-add instructions, which any ARMv7 processor doesn't have to have.
+TARGET_CPU_VARIANT := krait
 TARGET_CPU_VARIANT_RUNTIME := krait
 
 # Audio
