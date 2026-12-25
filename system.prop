@@ -77,5 +77,10 @@ persist.rild.nitz_short_ons_1=""
 persist.rild.nitz_short_ons_2=""
 persist.rild.nitz_short_ons_3=""
 
+# Time limits: right after a start or an update all four cores are busy for minutes. With the limits
+# for new phones, Android then calls programs hung that are only slow, and ART even aborts them (Gmail,
+# "SuspendThreadByThreadId timed out"). So everybody gets twice the time.
+ro.hw_timeout_multiplier=2
+
 # Time
 persist.timed.enable=true
