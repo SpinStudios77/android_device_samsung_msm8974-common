@@ -1,0 +1,5 @@
+# Keep the scripts in /system/addon.d when the ROM is updated
+recovery_only(`
+  allow recovery addon_d_file:dir create_dir_perms;
+  allow recovery addon_d_file:file create_file_perms;
+')

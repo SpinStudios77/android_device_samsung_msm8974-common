@@ -1,0 +1,2 @@
+# Scripts that keep added apps when the ROM is updated, run by the recovery
+type addon_d_file, system_file_type, file_type;

@@ -1,1 +1,2 @@
 /system/bin/clean_scratch_files                                  u:object_r:clean_scratch_files_exec:s0
+/system/addon\.d(/.*)?                                            u:object_r:addon_d_file:s0

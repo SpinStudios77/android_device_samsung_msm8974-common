@@ -1,0 +1,2 @@
+# The Trust page compares the patch level of the vendor files
+get_prop(system_server, custom_version_prop)
