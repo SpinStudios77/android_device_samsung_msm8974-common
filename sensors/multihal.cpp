@@ -26,6 +26,7 @@
 #include <string>
 #include <fstream>
 #include <map>
+#include <set>
 
 #include <dirent.h>
 #include <dlfcn.h>
@@ -210,6 +211,11 @@ struct sensors_poll_context_t {
     std::vector<pthread_t> threads;
     int nextReadIndex;
 
+    // Global handles of the sensors that are on, and of those whose flush() still has to be
+    // confirmed, in the order of the calls. Both are protected by queue_mutex.
+    std::set<int> active_handles;
+    std::vector<int> pending_flushes;
+
     sensors_poll_device_t* get_v0_device_by_handle(int global_handle);
     sensors_poll_device_1_t* get_v1_device_by_handle(int global_handle);
     sensors_poll_device_1_t* get_primary_v1_device();
@@ -314,6 +320,15 @@ int sensors_poll_context_t::activate(int handle, int enabled) {
     sensors_poll_device_t* v0 = this->get_v0_device_by_handle(handle);
     if (halIsCompliant(this, handle) && local_handle >= 0 && v0) {
         retval = v0->activate(v0, local_handle, enabled);
+        if (retval >= 0) {
+            pthread_mutex_lock(&queue_mutex);
+            if (enabled) {
+                this->active_handles.insert(handle);
+            } else {
+                this->active_handles.erase(handle);
+            }
+            pthread_mutex_unlock(&queue_mutex);
+        }
     } else {
         ALOGE("IGNORING activate(enable %d) call to non-API-compliant sensor handle=%d !",
                 enabled, handle);
@@ -385,6 +400,16 @@ int sensors_poll_context_t::poll(sensors_event_t *data, int maxReads) {
             }
             this->nextReadIndex = (this->nextReadIndex + 1) % queueCount;
         }
+        // Everything measured before the flush() calls is on its way now, so confirm them.
+        while (empties >= queueCount && eventsRead < maxReads && !this->pending_flushes.empty()) {
+            sensors_event_t* event = &data[eventsRead++];
+            memset(event, 0, sizeof(*event));
+            event->version = META_DATA_VERSION;
+            event->type = SENSOR_TYPE_META_DATA;
+            event->meta_data.what = META_DATA_FLUSH_COMPLETE;
+            event->meta_data.sensor = this->pending_flushes.front();
+            this->pending_flushes.erase(this->pending_flushes.begin());
+        }
         if (eventsRead == 0) {
             // The queues have been scanned and none contain data, so wait.
             ALOGV("poll stopping to wait for data");
@@ -414,17 +439,36 @@ int sensors_poll_context_t::batch(int handle, int flags, int64_t period_ns, int6
     return retval;
 }
 
+/**
+ * flush() - lets poll() send a "flush complete" event for a sensor
+ * @handle: global handle of the sensor
+ *
+ * No sensor of this HAL collects events (see fix_sensor_fields()), so all there is to do is to
+ * hand out what is in the queues already and then to confirm. The Samsung HAL behind this one
+ * isn't asked, it doesn't know flush().
+ *
+ * Return: 0, -EINVAL if the sensor is off or sends one event only
+ */
 int sensors_poll_context_t::flush(int handle) {
-    ALOGV("flush");
     int retval = -EINVAL;
-    int local_handle = get_local_handle(handle);
-    sensors_poll_device_1_t* v1 = this->get_v1_device_by_handle(handle);
-    if (halIsCompliant(this, handle) && local_handle >= 0 && v1) {
-        retval = v1->flush(v1, local_handle);
-    } else {
-        ALOGE("IGNORING flush() call to non-API-compliant sensor handle=%d !", handle);
+    bool one_shot = false;
+
+    for (int i = 0; i < global_sensors_count; i++) {
+        if (global_sensors_list[i].handle == handle) {
+            one_shot = (global_sensors_list[i].flags & REPORTING_MODE_MASK) ==
+                    SENSOR_FLAG_ONE_SHOT_MODE;
+        }
     }
-    ALOGV("retval %d", retval);
+    pthread_mutex_lock(&queue_mutex);
+    if (!one_shot && this->active_handles.count(handle)) {
+        this->pending_flushes.push_back(handle);
+        if (waiting_for_data) {
+            pthread_cond_broadcast(&data_available_cond);
+        }
+        retval = 0;
+    }
+    pthread_mutex_unlock(&queue_mutex);
+    ALOGV("flush %d: %d", handle, retval);
     return retval;
 }
 
@@ -563,10 +607,8 @@ static int device__batch(struct sensors_poll_device_1 *dev, int handle,
 }
 
 static int device__flush(struct sensors_poll_device_1 *dev, int handle) {
-    (void)dev;
-    (void)handle;
-
-    return -EINVAL;
+    sensors_poll_context_t* ctx = (sensors_poll_context_t*) dev;
+    return ctx->flush(handle);
 }
 
 static int device__inject_sensor_data(struct sensors_poll_device_1 *dev,
@@ -685,7 +727,7 @@ static void lazy_init_modules() {
  */
 static void fix_sensor_fields(sensor_t& sensor) {
     /*
-     * Because batching and flushing don't work modify the
+     * Because batching doesn't work modify the
      * sensor fields to not report any fifo counts.
      */
     sensor.fifoReservedEventCount = 0;
