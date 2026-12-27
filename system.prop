@@ -84,3 +84,7 @@ ro.hw_timeout_multiplier=2
 
 # Time
 persist.timed.enable=true
+
+# How many apps may start at the same time for a broadcast (Android's value for phones with little memory; the other one is 4). After a boot about 60
+# apps start for BOOT_COMPLETED: with 4 at once the load went up to 53, with 2 to 34, and all were done at the same time.
+persist.sys.activity_manager_native_boot.bcast_max_running_process_queues=2
