@@ -88,3 +88,8 @@ persist.timed.enable=true
 # How many apps may start at the same time for a broadcast (Android's value for phones with little memory; the other one is 4). After a boot about 60
 # apps start for BOOT_COMPLETED: with 4 at once the load went up to 53, with 2 to 34, and all were done at the same time.
 persist.sys.activity_manager_native_boot.bcast_max_running_process_queues=2
+
+# Compiling apps in the background (at night, and soon after a ROM update): two threads on the first two cores. With four threads on all cores, the app
+# on the screen started at half the speed meanwhile: YouTube in 7.9 instead of 5.4 s, the Play Store in 3.0 instead of 2.2 s.
+dalvik.vm.background-dex2oat-cpu-set=0,1
+dalvik.vm.background-dex2oat-threads=2
