@@ -28,6 +28,8 @@
    IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <string.h>
+
 #include <android-base/strings.h>
 
 #define _REALLY_INCLUDE_SYS__SYSTEM_PROPERTIES_H_
@@ -47,6 +49,8 @@ std::vector<std::string> ro_product_props_default_source_order = {
     "system.",
     "system_ext.",
     "vendor.",
+    "odm_dlkm.",
+    "vendor_dlkm.",
 };
 
 void set_rild_libpath(char const variant[])
@@ -99,8 +103,24 @@ void property_override(char const prop[], char const value[], bool add)
     }
 }
 
+/**
+ * Sets a name of the original software in the properties of every partition.
+ *
+ * @param prop end of the property's name, such as "device", or "fingerprint"
+ * @param value the name
+ */
 void set_ro_product_prop(char const prop[], char const value[])
 {
+    // The fingerprint of the partitions is in ro.<partition>.build.fingerprint. The build writes
+    // the one of the SM-N9005 there for all variants.
+    if (strcmp(prop, "fingerprint") == 0) {
+        for (const auto &source : ro_product_props_default_source_order) {
+            auto prop_name = "ro." + source + "build.fingerprint";
+            property_override(prop_name.c_str(), value, false);
+        }
+        property_override("ro.bootimage.build.fingerprint", value, false);
+    }
+
     for (const auto &source : ro_product_props_default_source_order) {
         auto prop_name = "ro.product." + source + prop;
         property_override(prop_name.c_str(), value, false);
