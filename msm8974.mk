@@ -280,3 +280,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     libnetutils.vendor \
     libsqlite.vendor
+
+# Methods of the boot class path that this phone uses, compiled in addition to those that other phones use (recorded on a Galaxy Note 3). What isn't
+# in one of these lists is interpreted by every app.
+PRODUCT_DEX_PREOPT_BOOT_IMAGE_PROFILE_LOCATION += $(LOCAL_PATH)/profiles/boot-image-profile.txt
