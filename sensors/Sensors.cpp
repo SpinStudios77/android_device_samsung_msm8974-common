@@ -125,6 +125,12 @@ Return<void> Sensors::getSensorsList(getSensorsList_cb _hidl_cb) {
         SensorInfo *dst = &out[i];
 
         convertFromSensor(*src, dst);
+
+        // Samsung's library reports 8 cm, the distance it uses for "far". Android allows
+        // proximity sensors 5 cm at most.
+        if (src->type == SENSOR_TYPE_PROXIMITY && dst->resolution > 5.0f) {
+            dst->resolution = 5.0f;
+        }
     }
 
     _hidl_cb(out);
