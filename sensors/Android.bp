@@ -66,3 +66,17 @@ cc_binary {
         },
     },
 }
+
+// A pick-up sensor from the programs of Samsung's sensor hub, loaded by the multihal
+cc_library_shared {
+    name: "sensors.samsung_pickup",
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: ["pickup/pickup.cpp"],
+    header_libs: ["libhardware_headers"],
+    shared_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

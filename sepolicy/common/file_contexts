@@ -10,6 +10,7 @@
 # device nodes
 /dev/alarm                                              u:object_r:alarm_device:s0
 /dev/batch_io                                           u:object_r:sensors_device:s0
+/dev/ssp_sensorhub                                      u:object_r:sensors_device:s0
 /dev/bcm2079x                                           u:object_r:nfc_device:s0
 /dev/btlock                                             u:object_r:bluetooth_device:s0
 /dev/pn547                                              u:object_r:nfc_device:s0
