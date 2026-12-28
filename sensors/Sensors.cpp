@@ -126,10 +126,12 @@ Return<void> Sensors::getSensorsList(getSensorsList_cb _hidl_cb) {
 
         convertFromSensor(*src, dst);
 
-        // Samsung's library reports 8 cm, the distance it uses for "far". Android allows
-        // proximity sensors 5 cm at most.
+        // Samsung's library reports 8 cm, the distance it uses for "far" and as the range.
+        // Android allows proximity sensors 5 cm at most, and rounds the range up to a multiple
+        // of the resolution: with 5 cm it became 10 cm, and "far" (8 cm) counted as near for
+        // everyone who compares with the range (lift to wake, hand wave). So half the range.
         if (src->type == SENSOR_TYPE_PROXIMITY && dst->resolution > 5.0f) {
-            dst->resolution = 5.0f;
+            dst->resolution = dst->maxRange / 2;
         }
     }
 
