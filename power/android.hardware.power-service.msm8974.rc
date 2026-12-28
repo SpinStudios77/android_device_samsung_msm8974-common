@@ -1,0 +1,13 @@
+service vendor.power /vendor/bin/hw/android.hardware.power-service.msm8974
+    class hal
+    user system
+    group system
+    # its requests have to be faster than the work they are for
+    priority -10
+
+on post-fs
+    chown system system /sys/module/cpufreq_interactive/parameters/frame_boost
+    # after 100 ms without a new picture, the display hardware tells the composer
+    chmod 0664 /sys/devices/virtual/graphics/fb0/idle_time
+    chown system graphics /sys/devices/virtual/graphics/fb0/idle_time
+    write /sys/devices/virtual/graphics/fb0/idle_time 100

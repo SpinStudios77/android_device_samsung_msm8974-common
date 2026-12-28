@@ -1,31 +1,35 @@
 //
-// Copyright (C) 2026 The LineageOS Project
-//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// msm8974 board file for vendor/qcom/opensource/power
-// (android.hardware.power-service-qti), linked in through
-// BOARD_POWER_CUSTOM_BOARD_LIB. power-8974.c is the lineage-18.1 file that
-// 22.2 dropped, minus the LineagePower profile code (that HAL is gone).
-cc_library_static {
-    name: "libpower_msm8974",
+// Power service for MSM8974 without Qualcomm's perfd: tells the kernel's interactive governor directly
+// when an app starts or a frame is late. The one in vendor/qcom/opensource/power needs perfd, which newer
+// systems for this chip don't have, so that all requests ended nowhere.
+cc_binary {
+    name: "android.hardware.power-service.msm8974",
+    defaults: ["android.hardware.power-ndk_shared"],
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.power-service.msm8974.rc"],
+    vintf_fragments: ["android.hardware.power-service.msm8974.xml"],
     vendor: true,
-    srcs: ["power-8974.c"],
-    header_libs: [
-        "libhardware_headers",
-        "qti_powerhal_headers",
+    srcs: [
+        "CpuBoost.cpp",
+        "HintSession.cpp",
+        "Power.cpp",
+        "main.cpp",
     ],
     shared_libs: [
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
         "libcutils",
-        "liblog",
+        "libfmq",
+        "libutils",
     ],
     cflags: [
         "-Wall",
-        "-Wextra",
         "-Werror",
-        "-Wno-unused-parameter",
-        "-Wno-unused-variable",
-        "-DINTERACTION_BOOST",
     ],
 }

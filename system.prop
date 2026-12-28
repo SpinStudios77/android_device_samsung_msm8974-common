@@ -93,3 +93,16 @@ persist.sys.activity_manager_native_boot.bcast_max_running_process_queues=2
 # on the screen started at half the speed meanwhile: YouTube in 7.9 instead of 5.4 s, the Play Store in 3.0 instead of 2.2 s.
 dalvik.vm.background-dex2oat-cpu-set=0,1
 dalvik.vm.background-dex2oat-threads=2
+
+# Compositor: 10.5 instead of 15.7 ms for a picture (it needs 5.5, 99 % below 11.5), so that apps
+# draw and read touches later. The old times while windows are animated or the GPU composes.
+debug.sf.use_phase_offsets_as_durations=1
+debug.sf.late.sf.duration=10500000
+debug.sf.late.app.duration=16666667
+debug.sf.early.sf.duration=15666667
+debug.sf.early.app.duration=16666667
+debug.sf.earlyGl.sf.duration=15666667
+debug.sf.earlyGl.app.duration=16666667
+
+# Apps report a frame to the power service when it is late, not at 70 % of its time
+debug.hwui.target_cpu_time_percent=100

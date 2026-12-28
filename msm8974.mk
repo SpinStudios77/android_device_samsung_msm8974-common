@@ -215,7 +215,7 @@ PRODUCT_PACKAGES += \
 
 # Power HAL
 PRODUCT_PACKAGES += \
-    android.hardware.power-service-qti
+    android.hardware.power-service.msm8974
 
 # RenderScript HAL
 PRODUCT_PACKAGES += \

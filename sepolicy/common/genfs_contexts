@@ -4,3 +4,6 @@ genfscon proc /last_kmsg u:object_r:proc_last_kmsg:s0
 # This kernel has the device tree in /proc, newer ones in /sys
 genfscon proc /device-tree/firmware/android u:object_r:sysfs_dt_firmware_android:s0
 genfscon proc /sys/kernel/sched_wake_to_idle u:object_r:proc_sched:s0
+
+# Power: speed of the processor for a late frame or a starting app
+genfscon sysfs /module/cpufreq_interactive/parameters/frame_boost    u:object_r:sysfs_hal_pwr:s0

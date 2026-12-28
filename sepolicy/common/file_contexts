@@ -137,3 +137,6 @@
 /system/vendor/odm/etc/selinux/odm_seapp_contexts                            u:object_r:seapp_contexts_file:s0
 /system/vendor/odm/etc/selinux/odm_sepolicy\.cil                             u:object_r:sepolicy_file:s0
 /system/vendor/odm/etc/selinux/odm_service_contexts                          u:object_r:service_contexts_file:s0
+
+# Power
+/(vendor|system/vendor)/bin/hw/android\.hardware\.power-service\.msm8974    u:object_r:hal_power_default_exec:s0

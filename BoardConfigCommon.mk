@@ -102,10 +102,6 @@ TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
 # service sends them. Without this it only knows the way of Android 5.
 TARGET_USES_MEDIA_EXTENSIONS := true
 
-# Power
-TARGET_USES_INTERACTION_BOOST := true
-BOARD_POWER_CUSTOM_BOARD_LIB := libpower_msm8974
-
 # Properties
 TARGET_SYSTEM_PROP += device/samsung/msm8974-common/system.prop
 
