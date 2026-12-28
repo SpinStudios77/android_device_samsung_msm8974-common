@@ -106,3 +106,37 @@ debug.sf.earlyGl.app.duration=16666667
 
 # Apps report a frame to the power service when it is late, not at 70 % of its time
 debug.hwui.target_cpu_time_percent=100
+
+# Debug lines of the system: half of all lines in the log. Those of apps and of the radio stay.
+log.tag.WindowManager=I
+log.tag.WindowManagerShell=I
+log.tag.LauncherStateManager=I
+log.tag.BackgroundInstallControlService=I
+log.tag.SatelliteController=I
+log.tag.PrefCtrlListHelper=I
+log.tag.ShellDesktopMode=I
+log.tag.b/417220811=I
+log.tag.SettingsActivity=I
+log.tag.BaseActivity=I
+log.tag.TaskThumbnailView=I
+log.tag.ShellRecents=I
+log.tag.RecentsView=I
+log.tag.SystemServerTiming=I
+log.tag.BatteryBroadcastRcvr=I
+log.tag.TaskViewModel=I
+log.tag.ShellSplitScreen=I
+log.tag.OverviewCommandHelper=I
+log.tag.BatteryInfo=I
+log.tag.OverviewActionsView=I
+log.tag.BaseDepthController=I
+log.tag.ActivityContext=I
+log.tag.StatsLog=I
+log.tag.ConstraintsHelper=I
+log.tag.InsetsController=I
+log.tag.TopLvBatteryPrefControl=I
+log.tag.TaskView=I
+log.tag.BiometricsRepositoryImpl=I
+log.tag.CoreBackPreview=I
+log.tag.AconfigPackage=W
+# Writes each message to the modem as an error
+log.tag.RIL-QMI=S
