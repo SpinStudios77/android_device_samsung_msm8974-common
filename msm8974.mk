@@ -284,3 +284,7 @@ PRODUCT_PACKAGES += \
 # Methods of the boot class path that this phone uses, compiled in addition to those that other phones use (recorded on a Galaxy Note 3). What isn't
 # in one of these lists is interpreted by every app.
 PRODUCT_DEX_PREOPT_BOOT_IMAGE_PROFILE_LOCATION += $(LOCAL_PATH)/profiles/boot-image-profile.txt
+
+# Classes and methods that our apps use in their first seconds, one list (<module>.prof.txt) per app, recorded on a Galaxy Note 3. With them the build adds a
+# picture of the finished classes to an app and puts the code used at the start next to each other, so that an app opens faster (calculator: 540 -> 456 ms).
+PRODUCT_DEX_PREOPT_PROFILE_DIR := $(LOCAL_PATH)/profiles
