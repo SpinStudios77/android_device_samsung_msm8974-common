@@ -1,7 +1,6 @@
 # Audio
 audio.offload.buffer.size.kb=32
 audio.offload.gapless.enabled=false
-av.offload.enable=true
 
 # Bluetooth
 bluetooth.enable_timeout_ms=12000
@@ -47,10 +46,7 @@ ro.renderengine.skia.driver_workarounds=true
 
 # Display
 ro.hdcp2.rx=tz
-ro.qualcomm.cabl=1
-ro.secwvk=144
 ro.sf.lcd_density=432
-debug.hwui.use_buffer_age=false
 # No debug.sf.latch_unsignaled / debug.sf.disable_backpressure: on Android 16
 # they let SurfaceFlinger latch app buffers before the GPU finished them and
 # compose ahead of the panel, which shows up as tearing on this command-mode
@@ -62,9 +58,6 @@ debug.renderengine.backend=threaded
 # could render into the one still being sent, so parts of the screen jumped
 # during window animations.
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
-
-# Memory optimizations
-ro.vendor.qti.sys.fw.bservice_enable=true
 
 # RIL
 persist.rild.nitz_plmn=""
@@ -81,9 +74,6 @@ persist.rild.nitz_short_ons_3=""
 # for new phones, Android then calls programs hung that are only slow, and ART even aborts them (Gmail,
 # "SuspendThreadByThreadId timed out"). So everybody gets twice the time.
 ro.hw_timeout_multiplier=2
-
-# Time
-persist.timed.enable=true
 
 # How many apps may start at the same time for a broadcast (Android's value for phones with little memory; the other one is 4). After a boot about 60
 # apps start for BOOT_COMPLETED: with 4 at once the load went up to 53, with 2 to 34, and all were done at the same time.
