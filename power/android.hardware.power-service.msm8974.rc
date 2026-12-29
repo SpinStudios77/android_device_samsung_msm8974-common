@@ -7,6 +7,7 @@ service vendor.power /vendor/bin/hw/android.hardware.power-service.msm8974
 
 on post-fs
     chown system system /sys/module/cpufreq_interactive/parameters/frame_boost
+    chown system system /sys/module/blu_plug/parameters/boost_ms
     # after 100 ms without a new picture, the display hardware tells the composer
     chmod 0664 /sys/devices/virtual/graphics/fb0/idle_time
     chown system graphics /sys/devices/virtual/graphics/fb0/idle_time

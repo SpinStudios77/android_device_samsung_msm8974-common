@@ -29,10 +29,12 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
     if (type == Mode::LAUNCH) {
         if (enabled) {
             // Android says when the app has drawn. Some never do, so there is an end.
+            keepCoresOn(2500ms);
             boostCpu(kFullKhz, 2000ms);
         } else {
             endCpuBoost();
             boostCpu(kFastKhz, 150ms);  // the first frames after the start
+            keepCoresOn(500ms);
         }
     }
     return ndk::ScopedAStatus::ok();

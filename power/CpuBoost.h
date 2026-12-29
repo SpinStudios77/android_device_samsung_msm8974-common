@@ -25,4 +25,12 @@ void boostCpu(int khz, std::chrono::milliseconds time);
 /** Ends a running request before its time. */
 void endCpuBoost();
 
+/**
+ * Switches all processor cores on at once and keeps them on. By itself the kernel does that one by
+ * one, after the load was high for a while: too late for an app that opens.
+ *
+ * @param time how long, up to 5 s; a later request replaces it
+ */
+void keepCoresOn(std::chrono::milliseconds time);
+
 }  // namespace aidl::android::hardware::power::impl::msm8974
