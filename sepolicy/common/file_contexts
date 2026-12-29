@@ -74,6 +74,7 @@
 /sys/devices/mdp\.[0-9](/.*)?                           u:object_r:sysfs_graphics:s0
 /sys/devices/platform/kcal_ctrl\.[0-9]+(/.*)?           u:object_r:sysfs_graphics:s0
 /sys/devices/virtual/graphics/fb0/csc_cfg               u:object_r:sysfs_graphics:s0
+/sys/devices/virtual/graphics/fb0/msm_fb_whole_pictures u:object_r:sysfs_graphics:s0
 /sys/devices/virtual/lcd/panel(/.*)?                    u:object_r:sysfs_graphics:s0
 
 # sysfs - iio
