@@ -7,6 +7,9 @@
 
 #include "Power.h"
 
+#include <android-base/file.h>
+#include <android-base/logging.h>
+
 #include "CpuBoost.h"
 #include "HintSession.h"
 #include "PerformanceStep.h"
@@ -14,6 +17,13 @@
 using namespace std::chrono_literals;
 
 namespace aidl::android::hardware::power::impl::msm8974 {
+
+#ifdef TAP_TO_WAKE_NODE
+constexpr bool kTapToWake = true;
+#else
+constexpr bool kTapToWake = false;
+#define TAP_TO_WAKE_NODE ""
+#endif
 
 /** @param value of an enum  @return its bit in SupportInfo */
 template <class E>
@@ -39,12 +49,17 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
         }
     } else if (type == Mode::LOW_POWER) {
         setBatterySaver(enabled);
+    } else if (type == Mode::DOUBLE_TAP_TO_WAKE && kTapToWake) {
+        if (!::android::base::WriteStringToFile(enabled ? "1" : "0", TAP_TO_WAKE_NODE)) {
+            PLOG(ERROR) << "can't switch double tap to wake " << (enabled ? "on" : "off");
+        }
     }
     return ndk::ScopedAStatus::ok();
 }
 
 ndk::ScopedAStatus Power::isModeSupported(Mode type, bool* supported) {
-    *supported = type == Mode::LAUNCH || type == Mode::LOW_POWER;
+    *supported = type == Mode::LAUNCH || type == Mode::LOW_POWER ||
+                 (type == Mode::DOUBLE_TAP_TO_WAKE && kTapToWake);
     return ndk::ScopedAStatus::ok();
 }
 
@@ -94,6 +109,7 @@ ndk::ScopedAStatus Power::getSupportInfo(SupportInfo* info) {
     *info = SupportInfo{};
     info->usesSessions = true;
     info->modes = bit(Mode::LAUNCH) | bit(Mode::LOW_POWER);
+    if (kTapToWake) info->modes |= bit(Mode::DOUBLE_TAP_TO_WAKE);
     info->sessionHints = bit(SessionHint::CPU_LOAD_UP) | bit(SessionHint::CPU_LOAD_RESET) |
                          bit(SessionHint::CPU_LOAD_SPIKE);
     info->sessionTags = bit(SessionTag::OTHER) | bit(SessionTag::HWUI) | bit(SessionTag::GAME) |

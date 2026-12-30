@@ -32,5 +32,8 @@ cc_binary {
     cflags: [
         "-Wall",
         "-Werror",
-    ],
+    ] + select(soong_config_variable("qtipower", "tap_to_wake_node"), {
+        any @ node: ["-DTAP_TO_WAKE_NODE=\"" + node + "\""],
+        default: [],
+    }),
 }
