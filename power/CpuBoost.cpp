@@ -13,6 +13,8 @@
 
 #include <string>
 
+#include "PerformanceStep.h"
+
 namespace aidl::android::hardware::power::impl::msm8974 {
 
 /** Parameter of the interactive governor: "kHz ms" */
@@ -51,6 +53,7 @@ static int speedNode() {
 }
 
 void boostCpu(int khz, std::chrono::milliseconds time) {
+    adaptBoost(khz, time);
     writeNode(speedNode(), std::to_string(khz) + " " + std::to_string(time.count()));
 }
 

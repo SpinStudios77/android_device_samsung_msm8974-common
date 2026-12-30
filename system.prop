@@ -130,3 +130,7 @@ log.tag.CoreBackPreview=I
 log.tag.AconfigPackage=W
 # Writes each message to the modem as an error
 log.tag.RIL-QMI=S
+
+# Performance slider in Settings > Battery: 0 (saves the most) to 4 (fastest), 2 is the ROM as it is.
+# Settings only shows it if this is set, the power service in power/ follows it.
+persist.sys.performance_level=2

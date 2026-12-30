@@ -9,12 +9,12 @@
 
 namespace aidl::android::hardware::power::impl::msm8974 {
 
-/** What Android asks the hardware for to be fast or to save power. Of that, this chip's service does the start of apps and late frames. */
+/** What Android asks the hardware for to be fast or to save power. Of that, this chip's service does the start of apps, late frames and the battery saver. */
 class Power : public BnPower {
   public:
-    /** Fast processor while an app starts. @param type mode  @param enabled begin or end */
+    /** Fast processor while an app starts, slower chip with the battery saver. @param type mode  @param enabled begin or end */
     ndk::ScopedAStatus setMode(Mode type, bool enabled) override;
-    /** @param type mode  @param supported receives true for the start of apps */
+    /** @param type mode  @param supported receives true for the start of apps and the battery saver */
     ndk::ScopedAStatus isModeSupported(Mode type, bool* supported) override;
     /** Touching alone doesn't make the processor faster, to save power. */
     ndk::ScopedAStatus setBoost(Boost type, int32_t durationMs) override;

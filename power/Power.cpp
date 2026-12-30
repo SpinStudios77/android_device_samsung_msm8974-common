@@ -9,6 +9,7 @@
 
 #include "CpuBoost.h"
 #include "HintSession.h"
+#include "PerformanceStep.h"
 
 using namespace std::chrono_literals;
 
@@ -36,12 +37,14 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
             boostCpu(kFastKhz, 150ms);  // the first frames after the start
             keepCoresOn(500ms);
         }
+    } else if (type == Mode::LOW_POWER) {
+        setBatterySaver(enabled);
     }
     return ndk::ScopedAStatus::ok();
 }
 
 ndk::ScopedAStatus Power::isModeSupported(Mode type, bool* supported) {
-    *supported = type == Mode::LAUNCH;
+    *supported = type == Mode::LAUNCH || type == Mode::LOW_POWER;
     return ndk::ScopedAStatus::ok();
 }
 
@@ -90,7 +93,7 @@ ndk::ScopedAStatus Power::closeSessionChannel(int32_t, int32_t) {
 ndk::ScopedAStatus Power::getSupportInfo(SupportInfo* info) {
     *info = SupportInfo{};
     info->usesSessions = true;
-    info->modes = bit(Mode::LAUNCH);
+    info->modes = bit(Mode::LAUNCH) | bit(Mode::LOW_POWER);
     info->sessionHints = bit(SessionHint::CPU_LOAD_UP) | bit(SessionHint::CPU_LOAD_RESET) |
                          bit(SessionHint::CPU_LOAD_SPIKE);
     info->sessionTags = bit(SessionTag::OTHER) | bit(SessionTag::HWUI) | bit(SessionTag::GAME) |

@@ -16,6 +16,7 @@ cc_binary {
     srcs: [
         "CpuBoost.cpp",
         "HintSession.cpp",
+        "PerformanceStep.cpp",
         "Power.cpp",
         "main.cpp",
     ],

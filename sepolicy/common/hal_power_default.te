@@ -1,4 +1,12 @@
-allow hal_power_default sysfs_hal_pwr:file w_file_perms;
+allow hal_power_default sysfs_hal_pwr:file rw_file_perms;
+
+# performance steps: governor, graphics chip, and the slider in Settings
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+r_dir_file(hal_power_default, sysfs_kgsl)
+allow hal_power_default sysfs_kgsl:file w_file_perms;
+get_prop(hal_power_default, boot_status_prop)
+get_prop(hal_power_default, system_prop)
+set_prop(hal_power_default, vendor_power_step_prop)
 
 # double tap to wake
 allow hal_power_default sysfs_sec_tsp:dir search;
