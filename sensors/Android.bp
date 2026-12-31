@@ -80,3 +80,17 @@ cc_library_shared {
         "-Werror",
     ],
 }
+
+// A tap sensor for "Tap to check phone" from the touches that arrive while the screen is off, loaded by the multihal
+cc_library_shared {
+    name: "sensors.samsung_tap",
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: ["tap/tap.cpp"],
+    header_libs: ["libhardware_headers"],
+    shared_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
