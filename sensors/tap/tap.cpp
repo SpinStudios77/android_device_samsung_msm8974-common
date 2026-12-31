@@ -22,7 +22,8 @@
  * tap to wake is on, and its touches arrive at the input device as usual, only that nobody in Android
  * looks at them while the screen is off. This sensor does, and only while Android asks for it: with
  * the screen on, the input device isn't even open here. For the first tap, the kernel's double tap
- * driver keeps the phone awake for half a second.
+ * driver keeps the phone awake for half a second. A second tap soon after the first is that driver's: it wakes the phone. If this
+ * sensor told Android about the first one at once, the display would go on just then, and the second one would get lost.
  */
 
 #define LOG_TAG "TapSensor"
@@ -51,6 +52,7 @@ constexpr char kTouchscreen[] = "touchscreen";
 
 // What counts as a tap: one finger, this short, hardly moved, and not at the edges where a hand holds the phone
 constexpr int64_t kLongestTapMs = 400;
+constexpr int64_t kSecondTapMs = 250;  // that long after a tap another one makes it a double tap
 constexpr int kLongestWay = 50;
 constexpr int kEdgePercent = 9;
 constexpr int kSlots = 16;
@@ -94,8 +96,17 @@ struct TapDevice {
     bool active;  // guarded by lock
     int touch;    // the touchscreen, -1 while the sensor is off; only for the thread in pollEvents()
     int width;
+    int64_t dueMs;  // when the last tap is reported, 0 if there is none; the same thread
+    int tapX, tapY;
     Fingers f;
 };
+
+/** Returns the time in milliseconds. */
+int64_t nowMs() {
+    timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1000LL + t.tv_nsec / 1000000;
+}
 
 /**
  * Opens the touchscreen and learns where the last touches were.
@@ -104,6 +115,7 @@ struct TapDevice {
  */
 void openTouchscreen(TapDevice* dev) {
     memset(&dev->f, 0, sizeof(dev->f));
+    dev->dueMs = 0;
     for (int i = 0; i < 32; i++) {
         char path[32];
         char name[64] = "";
@@ -236,13 +248,15 @@ int pollEvents(sensors_poll_device_t* d, sensors_event_t* events, int count) {
         if (!active && dev->touch >= 0) {
             close(dev->touch);
             dev->touch = -1;
+            dev->dueMs = 0;
         }
 
         pollfd p[] = {{dev->wake, POLLIN, 0}, {dev->touch, POLLIN, 0}};
-        if (poll(p, dev->touch >= 0 ? 2 : 1, -1) < 0) continue;
+        const int64_t left = dev->dueMs ? dev->dueMs - nowMs() : -1;
+        if (poll(p, dev->touch >= 0 ? 2 : 1, dev->dueMs ? (left > 0 ? left : 0) : -1) < 0) continue;
         eventfd_t ignored;
         if (p[0].revents) eventfd_read(dev->wake, &ignored);
-        if (dev->touch < 0 || !p[1].revents) continue;
+        if (dev->touch < 0) continue;
         if (p[1].revents & (POLLERR | POLLHUP | POLLNVAL)) {
             close(dev->touch);
             dev->touch = -1;
@@ -251,9 +265,17 @@ int pollEvents(sensors_poll_device_t* d, sensors_event_t* events, int count) {
         }
 
         input_event e;
-        bool tapped = false;
-        while (!tapped && read(dev->touch, &e, sizeof(e)) == sizeof(e)) tapped = handleTouch(dev, e);
-        if (!tapped) continue;
+        while (p[1].revents && read(dev->touch, &e, sizeof(e)) == sizeof(e)) {
+            if (handleTouch(dev, e)) {
+                dev->dueMs = nowMs() + kSecondTapMs;
+                dev->tapX = dev->f.x[dev->f.tapSlot];
+                dev->tapY = dev->f.y[dev->f.tapSlot];
+            } else if (dev->f.fingers > 0) {
+                dev->dueMs = 0;  // the next one follows already
+            }
+        }
+        if (!dev->dueMs || nowMs() < dev->dueMs) continue;
+        dev->dueMs = 0;
 
         // One-shot: off until Android asks for the next one, unless it has switched it off already
         pthread_mutex_lock(&dev->lock);
@@ -268,8 +290,8 @@ int pollEvents(sensors_poll_device_t* d, sensors_event_t* events, int count) {
         events->sensor = kHandle;
         events->type = kType;
         events->timestamp = t.tv_sec * 1000000000LL + t.tv_nsec;
-        events->data[0] = dev->f.x[dev->f.tapSlot];
-        events->data[1] = dev->f.y[dev->f.tapSlot];
+        events->data[0] = dev->tapX;
+        events->data[1] = dev->tapY;
         return 1;
     }
 }
