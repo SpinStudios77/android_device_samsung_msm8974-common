@@ -230,6 +230,26 @@ PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl.samsung8974 \
     android.hardware.sensors@1.0-service.samsung8974
 
+# Speed profiles that fit 32 bit code, see pgo/README.md
+PRODUCT_AFDO_PROFILES += \
+    libbinder://device/samsung/msm8974-common/pgo:libbinder \
+    libbinder_ndk://device/samsung/msm8974-common/pgo:libbinder_ndk \
+    libgui://device/samsung/msm8974-common/pgo:libgui \
+    libharfbuzz_ng://device/samsung/msm8974-common/pgo:libharfbuzz_ng \
+    libhidlbase://device/samsung/msm8974-common/pgo:libhidlbase \
+    libhwui://device/samsung/msm8974-common/pgo:libhwui \
+    libinput://device/samsung/msm8974-common/pgo:libinput \
+    libinputflinger://device/samsung/msm8974-common/pgo:libinputflinger \
+    libjpeg://device/samsung/msm8974-common/pgo:libjpeg \
+    liblog://device/samsung/msm8974-common/pgo:liblog \
+    libminikin://device/samsung/msm8974-common/pgo:libminikin \
+    libsensorservice://device/samsung/msm8974-common/pgo:libsensorservice \
+    libsqlite://device/samsung/msm8974-common/pgo:libsqlite \
+    libui://device/samsung/msm8974-common/pgo:libui \
+    libutils://device/samsung/msm8974-common/pgo:libutils \
+    libz://device/samsung/msm8974-common/pgo:libz \
+    surfaceflinger://device/samsung/msm8974-common/pgo:surfaceflinger
+
 # Soong Namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(COMMON_PATH) \

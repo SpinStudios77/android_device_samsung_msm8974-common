@@ -1,0 +1,166 @@
+// Copyright (C) 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+// Speed profiles (AutoFDO) for 32 bit: they tell the compiler which functions run often. Made from Google's profiles
+// in toolchain/pgo-profiles with convert.sh; README.md says why Google's own ones don't work here.
+// msm8974.mk names them in PRODUCT_AFDO_PROFILES.
+
+soong_namespace {
+}
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+fdo_profile {
+    name: "libbinder",
+    arch: {
+        arm: {
+            profile: "libbinder.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libbinder_ndk",
+    arch: {
+        arm: {
+            profile: "libbinder_ndk.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libgui",
+    arch: {
+        arm: {
+            profile: "libgui.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libharfbuzz_ng",
+    arch: {
+        arm: {
+            profile: "libharfbuzz_ng.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libhidlbase",
+    arch: {
+        arm: {
+            profile: "libhidlbase.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libhwui",
+    arch: {
+        arm: {
+            profile: "libhwui.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libinput",
+    arch: {
+        arm: {
+            profile: "libinput.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libinputflinger",
+    arch: {
+        arm: {
+            profile: "libinputflinger.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libjpeg",
+    arch: {
+        arm: {
+            profile: "libjpeg.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "liblog",
+    arch: {
+        arm: {
+            profile: "liblog.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libminikin",
+    arch: {
+        arm: {
+            profile: "libminikin.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libsensorservice",
+    arch: {
+        arm: {
+            profile: "libsensorservice.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libsqlite",
+    arch: {
+        arm: {
+            profile: "libsqlite.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libui",
+    arch: {
+        arm: {
+            profile: "libui.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libutils",
+    arch: {
+        arm: {
+            profile: "libutils.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "libz",
+    arch: {
+        arm: {
+            profile: "libz.afdo",
+        },
+    },
+}
+
+fdo_profile {
+    name: "surfaceflinger",
+    arch: {
+        arm: {
+            profile: "surfaceflinger.afdo",
+        },
+    },
+}
